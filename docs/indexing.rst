@@ -60,13 +60,24 @@ Setting
                        # Overflow can optionally be included if endpoints are left out
                        # The number of dimensions for non-scalars should match (broadcasting works normally otherwise)
 
-All of this generalizes to multiple dimensions. ``loc(v)`` could return
-categorical bins, but slicing on categories would (currently) not be
-allowed. These all return histograms, so flow bins are always preserved
-- the one exception is projection; since this removes an axis, the only
-use for the slice edges is to be explicit on what part you are
-interested for the projection. So an explicit (non-empty) slice here
-will case the relevant flow bin to be excluded.
+All of this generalizes to multiple dimensions. Slicing preserves the axis
+and its flow bins; projection with ``sum`` removes the axis. For an ordered
+axis, leaving an endpoint open includes the flow bin on that side, if present.
+
+An unordered category axis has no low or high side: its flow bin, if present,
+counts values outside the known categories. Summing the whole axis includes
+that bin. Specifying either endpoint in category bin indices excludes it,
+even when the other endpoint is open:
+
+>>> import boost_histogram as bh
+>>> h = bh.Histogram(bh.axis.StrCategory(["red", "green", "blue"]))
+>>> _ = h.fill(["red", "green", "blue", "other"])
+>>> h[::sum]  # All three categories and the flow bin
+4.0
+>>> h[:2:sum]  # red and green
+2.0
+>>> h[1::sum]  # green and blue
+2.0
 
 ``loc`` and ``rebin`` live inside the histogramming package (like
 boost-histogram), but are completely general and can be created by a user using
@@ -140,9 +151,8 @@ coordinates into bin number.
 
 The final argument, ``action``, is special. A general API is being
 worked on, but for now, ``bh.sum`` will “project out” or “integrate
-over” an axes, and ``bh.rebin(n)`` will rebin by a positive integral factor.
-Both work correctly with limits; ``bh.sum`` will remove flow bins if
-given a range. ``h[0:len:bh.sum]`` will sum without the flow bins.
+over” an axis, and ``bh.rebin(n)`` will rebin by a positive integral factor.
+For example, ``h[0:len:bh.sum]`` sums the ordinary bins without the flow bins.
 
 Here are a few examples that highlight the functionality of UHI:
 
