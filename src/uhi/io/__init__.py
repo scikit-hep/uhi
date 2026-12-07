@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+__lazy_modules__ = {
+    "copy",
+    "numpy",
+    f"{__spec__.parent.rsplit('.', 1)[0]}.typing.serialization",
+}
+
 import copy
 from typing import Any, TypeVar
 

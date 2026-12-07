@@ -1,5 +1,13 @@
 from __future__ import annotations
 
+__lazy_modules__ = {
+    "collections.abc",
+    "json",
+    "pathlib",
+    "typing",
+    f"{__spec__.parent}.io",
+}
+
 import functools
 import json
 import sys

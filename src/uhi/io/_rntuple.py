@@ -6,6 +6,16 @@ JSON, with each array replaced by the name of the vector field holding it.
 
 from __future__ import annotations
 
+__lazy_modules__ = {
+    "collections.abc",
+    "json",
+    "numpy",
+    "typing",
+    f"{__spec__.parent.rsplit('.', 1)[0]}.typing.serialization",
+    f"{__spec__.parent}",
+    f"{__spec__.parent}._common",
+}
+
 import json
 from collections.abc import Callable
 from typing import Any
