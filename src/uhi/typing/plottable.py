@@ -11,6 +11,8 @@ MyPy will force you to only use items in the Protocol.
 
 from __future__ import annotations
 
+__lazy_modules__ = {"collections.abc", "numpy"}
+
 from collections.abc import Iterator, Sequence
 from typing import Protocol, TypeVar, runtime_checkable
 

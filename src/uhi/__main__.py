@@ -8,6 +8,15 @@ against the schema.
 
 from __future__ import annotations
 
+__lazy_modules__ = {
+    "argparse",
+    "collections.abc",
+    "pathlib",
+    "typing",
+    "uhi.io",
+    "uhi.io.ops",
+}
+
 import argparse
 import sys
 from collections.abc import Mapping, Sequence

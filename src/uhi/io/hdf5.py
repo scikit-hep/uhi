@@ -1,5 +1,14 @@
 from __future__ import annotations
 
+__lazy_modules__ = {
+    "h5py",
+    "numpy",
+    "typing",
+    f"{__spec__.parent.rsplit('.', 1)[0]}.typing.serialization",
+    f"{__spec__.parent}",
+    f"{__spec__.parent}._common",
+}
+
 import typing
 from typing import Any
 

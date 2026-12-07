@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+__lazy_modules__ = {"numpy", "uhi.typing.serialization"}
+
 import abc
 import typing
 import unittest
