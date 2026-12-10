@@ -338,3 +338,44 @@ def test_metadata_with_array_key_names(tmp_path: Path) -> None:
     assert rehist["metadata"] == {"values": "description", "edges": [1, 2, 3]}
     assert rehist["axes"][0]["metadata"] == {"counts": "label"}
     np.testing.assert_array_equal(rehist["storage"]["values"], [1])
+
+
+def test_numpy_values_outside_array_keys(tmp_path: Path) -> None:
+    """
+    NumPy scalars and arrays outside ARRAY_KEYS (e.g. category arrays or
+    np.int64 metadata) serialize cleanly in both zip and RNTuple backends.
+    """
+    import uhi.io._rntuple
+
+    hist: Any = {
+        "uhi_schema": 1,
+        "metadata": {"run": np.int64(42), "scale": np.float32(1.5)},
+        "axes": [
+            {
+                "type": "category_str",
+                "categories": np.array(["a", "b"]),
+                "flow": False,
+                "metadata": {"count": np.int32(2)},
+            }
+        ],
+        "storage": {"type": "int", "values": np.array([3, 4], dtype=np.int64)},
+    }
+
+    tmp_file = tmp_path / "numpy_meta.zip"
+    with zipfile.ZipFile(tmp_file, "w") as zip_file:
+        uhi.io.zip.write(zip_file, "h", hist)
+    with zipfile.ZipFile(tmp_file, "r") as zip_file:
+        rehist = uhi.io.zip.read(zip_file, "h")
+
+    assert rehist["metadata"]["run"] == 42
+    assert rehist["metadata"]["scale"] == pytest.approx(1.5)
+    assert rehist["axes"][0]["categories"] == ["a", "b"]
+    assert rehist["axes"][0]["metadata"] == {"count": 2}
+    np.testing.assert_array_equal(rehist["storage"]["values"], [3, 4])
+
+    uhi_str, arrays = uhi.io._rntuple.to_fields(hist)
+    rehist_rn = uhi.io._rntuple.from_fields(uhi_str, arrays.__getitem__)
+    assert rehist_rn["metadata"]["run"] == 42
+    assert rehist_rn["axes"][0]["categories"] == ["a", "b"]
+    assert rehist_rn["axes"][0]["metadata"] == {"count": 2}
+    np.testing.assert_array_equal(rehist_rn["storage"]["values"], [3, 4])
