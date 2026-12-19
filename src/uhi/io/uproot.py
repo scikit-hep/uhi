@@ -1,5 +1,14 @@
 from __future__ import annotations
 
+__lazy_modules__ = {
+    "awkward",
+    "numpy",
+    "typing",
+    "uproot",
+    f"{__spec__.parent.rsplit('.', 1)[0]}.typing.serialization",
+    f"{__spec__.parent}._rntuple",
+}
+
 from typing import Any
 
 import awkward as ak

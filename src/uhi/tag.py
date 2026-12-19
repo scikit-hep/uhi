@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+__lazy_modules__ = {"copy", f"{__spec__.parent}.typing.plottable"}
+
 import copy
 import sys
 import typing

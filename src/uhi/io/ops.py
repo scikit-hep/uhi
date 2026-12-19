@@ -4,6 +4,16 @@ Operations on histograms in the intermediate representation.
 
 from __future__ import annotations
 
+__lazy_modules__ = {
+    "copy",
+    "functools",
+    "numpy",
+    "typing",
+    f"{__spec__.parent.rsplit('.', 1)[0]}.typing.serialization",
+    f"{__spec__.parent}",
+    f"{__spec__.parent}._common",
+}
+
 import copy
 import functools
 from typing import Any

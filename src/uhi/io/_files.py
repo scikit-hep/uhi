@@ -7,6 +7,15 @@ like ``file.h5:path`` selects a group, directory, or histogram inside the file.
 
 from __future__ import annotations
 
+__lazy_modules__ = {
+    "collections.abc",
+    "importlib.metadata",
+    "json",
+    "pathlib",
+    "typing",
+    "zipfile",
+}
+
 import functools
 import importlib.metadata
 import json

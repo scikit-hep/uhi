@@ -1,5 +1,13 @@
 from __future__ import annotations
 
+__lazy_modules__ = {
+    "ROOT",
+    "numpy",
+    "typing",
+    f"{__spec__.parent.rsplit('.', 1)[0]}.typing.serialization",
+    f"{__spec__.parent}._rntuple",
+}
+
 from typing import Any
 
 import numpy as np

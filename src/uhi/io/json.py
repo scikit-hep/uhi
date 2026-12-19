@@ -1,5 +1,12 @@
 from __future__ import annotations
 
+__lazy_modules__ = {
+    "numpy",
+    "typing",
+    f"{__spec__.parent}",
+    f"{__spec__.parent}._common",
+}
+
 from typing import Any
 
 import numpy as np

@@ -14,6 +14,8 @@ hist.
 
 from __future__ import annotations
 
+__lazy_modules__ = {"collections.abc", "numpy", "uhi.typing.plottable"}
+
 import abc
 import enum
 import typing

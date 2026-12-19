@@ -4,6 +4,11 @@ Common helpers for the different formats.
 
 from __future__ import annotations
 
+__lazy_modules__ = {
+    "typing",
+    f"{__spec__.parent.rsplit('.', 1)[0]}.typing.serialization",
+}
+
 import typing
 
 from ..typing.serialization import AnyAxisIR, AnyHistogramIR, ToUHIHistogram

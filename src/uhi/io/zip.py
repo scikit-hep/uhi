@@ -1,5 +1,15 @@
 from __future__ import annotations
 
+__lazy_modules__ = {
+    "json",
+    "numpy",
+    "typing",
+    "zipfile",
+    f"{__spec__.parent.rsplit('.', 1)[0]}.typing.serialization",
+    f"{__spec__.parent}",
+    f"{__spec__.parent}._common",
+}
+
 import json
 import zipfile
 from typing import Any
