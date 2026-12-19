@@ -15,6 +15,7 @@ import numpy as np
 from ..typing.serialization import AnyHistogramIR, ToUHIHistogram
 from . import ARRAY_KEYS, _compute_axis_length
 from ._common import _check_uhi_schema_version, _convert_input
+from .json import default
 
 __all__ = ["FIELD_TYPES", "from_fields", "to_fields"]
 
@@ -74,7 +75,7 @@ def to_fields(
         # Awkward and RNTuple need native byte order
         arrays[field] = array.astype(array.dtype.newbyteorder("="), copy=False).ravel()
 
-    return json.dumps(histogram), arrays
+    return json.dumps(histogram, default=default), arrays
 
 
 def from_fields(
