@@ -405,7 +405,7 @@ def ensure_plottable_histogram(hist: Any) -> PlottableHistogram:
             return NumPyPlottableHistogram(
                 np.asarray(hist[0]), *(np.asarray(h) for h in hist[1])
             )
-        if hist[1] is None:
+        if len(hist) == 2 and hist[1] is None:
             return NumPyPlottableHistogram(
                 np.asarray(hist[0]), *(None for _ in np.asarray(hist[0]).shape)
             )
