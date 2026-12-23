@@ -165,6 +165,33 @@ def test_add_mean_keeps_nonfinite_variance(bad: float) -> None:
     assert np.isinf(wresult["storage"]["variances"][1]) == np.isinf(bad)
 
 
+@pytest.mark.parametrize(
+    "storage",
+    [bh.storage.Mean(), bh.storage.WeightedMean()],
+    ids=lambda s: type(s).__name__,
+)
+def test_add_profiles_with_narrow_storage(storage: bh.storage.Storage) -> None:
+    samples = (np.full(1200, 80.0), np.full(800, 82.0))
+    profiles = []
+    for group in samples:
+        h = bh.Histogram(bh.axis.Regular(1, 0, 1), storage=storage)
+        if isinstance(storage, bh.storage.WeightedMean):
+            h.fill(np.full(group.shape, 0.5), sample=group, weight=np.ones_like(group))
+        else:
+            h.fill(np.full(group.shape, 0.5), sample=group)
+
+        ir = _ir(h)
+        data = typing.cast("dict[str, Any]", ir["storage"])
+        for key in ARRAY_KEYS & data.keys():
+            data[key] = np.asarray(data[key], dtype=np.float16)
+        profiles.append(ir)
+
+    result = add(*profiles)["storage"]
+    combined = np.concatenate(samples)
+    np.testing.assert_allclose(result["values"][1], np.mean(combined))
+    np.testing.assert_allclose(result["variances"][1], np.var(combined, ddof=1))
+
+
 def test_add_mixed_sparse_gives_dense() -> None:
     h = bh.Histogram(bh.axis.Integer(0, 3))
     h.fill([0, 1, 1])

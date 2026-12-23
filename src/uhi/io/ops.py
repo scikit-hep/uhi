@@ -44,15 +44,31 @@ def _axes_equal(a: AnyAxisIR, b: AnyAxisIR, /) -> bool:
     )
 
 
+def _as_profile_accumulator(value: Any, /) -> np.typing.NDArray[Any]:
+    # A storage field may be narrower than the reference float64 representation.
+    # Promote before multiplying counts/weights, not just when dividing.
+    array = np.asarray(value)
+    return array.astype(np.result_type(array.dtype, np.float64), copy=False)
+
+
 def _add_mean(a: AnyStorageIR, b: AnyStorageIR, /) -> AnyStorageIR:
     """
     Merge two mean storages. ``variances`` holds the sample variance,
     ``M2 / (counts - 1)``, so it is converted back to ``M2`` (the sum of
     squared deviations) before merging with the parallel-variance formula.
     """
-    n_a, n_b = np.asarray(a["counts"]), np.asarray(b["counts"])
-    m_a, m_b = np.asarray(a["values"]), np.asarray(b["values"])
-    v_a, v_b = np.asarray(a["variances"]), np.asarray(b["variances"])
+    n_a, n_b = (
+        _as_profile_accumulator(a["counts"]),
+        _as_profile_accumulator(b["counts"]),
+    )
+    m_a, m_b = (
+        _as_profile_accumulator(a["values"]),
+        _as_profile_accumulator(b["values"]),
+    )
+    v_a, v_b = (
+        _as_profile_accumulator(a["variances"]),
+        _as_profile_accumulator(b["variances"]),
+    )
 
     n = n_a + n_b
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -87,13 +103,22 @@ def _add_weighted_mean(a: AnyStorageIR, b: AnyStorageIR, /) -> AnyStorageIR:
     ``M2 / (sum_of_weights - sum_of_weights_squared / sum_of_weights)``, so it
     is converted back to ``M2`` before merging.
     """
-    w_a, w_b = np.asarray(a["sum_of_weights"]), np.asarray(b["sum_of_weights"])
-    w2_a, w2_b = (
-        np.asarray(a["sum_of_weights_squared"]),
-        np.asarray(b["sum_of_weights_squared"]),
+    w_a, w_b = (
+        _as_profile_accumulator(a["sum_of_weights"]),
+        _as_profile_accumulator(b["sum_of_weights"]),
     )
-    m_a, m_b = np.asarray(a["values"]), np.asarray(b["values"])
-    v_a, v_b = np.asarray(a["variances"]), np.asarray(b["variances"])
+    w2_a, w2_b = (
+        _as_profile_accumulator(a["sum_of_weights_squared"]),
+        _as_profile_accumulator(b["sum_of_weights_squared"]),
+    )
+    m_a, m_b = (
+        _as_profile_accumulator(a["values"]),
+        _as_profile_accumulator(b["values"]),
+    )
+    v_a, v_b = (
+        _as_profile_accumulator(a["variances"]),
+        _as_profile_accumulator(b["variances"]),
+    )
 
     w = w_a + w_b
     w2 = w2_a + w2_b
