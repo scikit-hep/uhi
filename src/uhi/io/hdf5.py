@@ -49,8 +49,8 @@ def _create_dataset(
     name: str,
     data: Any,
     *,
-    compression: str,
-    compression_opts: int,
+    compression: str | None,
+    compression_opts: int | tuple[int, ...] | None,
     min_compress_elements: int,
 ) -> None:
     """
@@ -80,15 +80,16 @@ def write(
     /,
     histogram: AnyHistogramIR | ToUHIHistogram,
     *,
-    compression: str = "gzip",
-    compression_opts: int = 4,
+    compression: str | None = "gzip",
+    compression_opts: int | tuple[int, ...] | None = None,
     min_compress_elements: int = 1_000,
 ) -> None:
     """
     Write a histogram to an HDF5 group. Arrays larger than
     `min_compress_elements` will be compressed; set to 0 to compress all
     arrays. The `compression` and `compression_opts` arguments are passed
-    through.
+    through to h5py. Use `compression=None` to disable compression. If no
+    options are supplied, h5py uses the selected filter's defaults.
     """
     histogram = _convert_input(histogram)
     # All referenced objects will be stored inside of /{name}/ref_axes
