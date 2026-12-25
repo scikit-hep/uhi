@@ -148,6 +148,59 @@ def test_create_dataset_nested_list_size(tmp_path: Path) -> None:
         assert h5_file["nested"].compression == "gzip"
 
 
+@pytest.mark.parametrize("compression", ["lzf", None])
+def test_write_with_filter_defaults(tmp_path: Path, compression: str | None) -> None:
+    edges = np.arange(1_025, dtype=float)
+    values = np.arange(1_024, dtype=float)
+    hist = {
+        "uhi_schema": 1,
+        "axes": [
+            {
+                "type": "variable",
+                "edges": edges,
+                "underflow": False,
+                "overflow": False,
+                "circular": False,
+            }
+        ],
+        "storage": {"type": "double", "values": values},
+    }
+    tmp_file = tmp_path / "filter.h5"
+    with h5py.File(tmp_file, "w") as h5_file:
+        group = h5_file.create_group("h")
+        uhi_io_hdf5.write(group, hist, compression=compression)
+        for path in ("ref_axes/axis_0/edges", "storage/values"):
+            assert group[path].compression == compression
+            assert group[path].compression_opts is None
+
+    with h5py.File(tmp_file, "r") as h5_file:
+        restored = uhi_io_hdf5.read(h5_file["h"])
+    np.testing.assert_array_equal(restored["axes"][0]["edges"], edges)
+    np.testing.assert_array_equal(restored["storage"]["values"], values)
+
+
+@pytest.mark.parametrize("level", [None, 1])
+def test_gzip_preserves_default_and_explicit_level(
+    tmp_path: Path, level: int | None
+) -> None:
+    hist = {
+        "uhi_schema": 1,
+        "axes": [{"type": "boolean"}],
+        "storage": {"type": "double", "values": np.arange(2, dtype=float)},
+    }
+    with h5py.File(tmp_path / "gzip.h5", "w") as h5_file:
+        group = h5_file.create_group("h")
+        if level is None:
+            uhi_io_hdf5.write(group, hist, min_compress_elements=0)
+        else:
+            uhi_io_hdf5.write(
+                group, hist, compression_opts=level, min_compress_elements=0
+            )
+        values = group["storage/values"]
+        assert values.compression == "gzip"
+        assert values.compression_opts == (4 if level is None else level)
+
+
 def test_axis_order_many_axes(tmp_path: Path) -> None:
     """Axis order must be preserved past 10 axes (issue #241).
 
