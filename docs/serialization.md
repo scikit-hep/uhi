@@ -264,6 +264,9 @@ file (each RNTuple, searched recursively) is checked:
 $ uhi validate some/file.json some/other.zip some/data.h5 some/data.root
 ```
 
+The command reports an error if the file or selected group contains no
+histograms. A metadata-only histogram still counts as a histogram.
+
 Add `:path` to restrict the check to one histogram by name, or to a group or
 directory of histograms (in JSON and zip files, all names that start with
 `path/`):

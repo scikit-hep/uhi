@@ -37,6 +37,31 @@ def test_cli_validate_unknown_format(
     assert "Unknown file format '.txt'" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("suffix", [".zip", ".h5", ".json"])
+def test_cli_validate_no_histograms(
+    suffix: str, resources: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    empty = tmp_path / f"empty{suffix}"
+    if suffix == ".zip":
+        with zipfile.ZipFile(empty, "w") as archive:
+            archive.writestr("notes.txt", "No histogram data")
+    elif suffix == ".h5":
+        h5py = pytest.importorskip("h5py")
+        with h5py.File(empty, "w") as h5_file:
+            h5_file.create_group("metadata")
+    else:
+        empty.write_text("{}", encoding="utf-8")
+
+    valid_file = resources / "valid" / "reg.json"
+    with pytest.raises(SystemExit) as exc:
+        main(["validate", str(empty), str(valid_file)])
+    assert exc.value.code == 1
+    assert capsys.readouterr().out.splitlines() == [
+        f"ERROR {empty}: no histograms found",
+        f"OK {valid_file}",
+    ]
+
+
 def test_cli_validate_zip(
     valid: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
