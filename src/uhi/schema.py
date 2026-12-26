@@ -97,7 +97,11 @@ def main(*files: str) -> None:
     for file in files:
         try:
             filename, path = _files.split_spec(file)
-            validate(load(filename, path=path))
+            data = load(filename, path=path)
+            validate(data)
+            if not data:
+                msg = "no histograms found"
+                raise ValueError(msg)
         except fastjsonschema.JsonSchemaValueException as e:
             print(f"ERROR {file}: {e.message}")  # noqa: T201
             retval = 1
