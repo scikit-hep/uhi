@@ -36,7 +36,8 @@ The `uhi.io` module can read and write histograms in JSON, ZIP, HDF5, and ROOT
 (with uproot or PyROOT),
 and `uhi.io.ops.add` sums histograms bin-by-bin. The `uhi add` command does the
 same for files, like ROOT's `hadd`. The `uhi validate` command checks files
-against the schema (needs the `schema` extra).
+against the schema (needs the `schema` extra) and reports an error if a file
+contains no histograms.
 
 The Protocols provided do support runtime checking, so
 `isinstance(h, uhi.typing.plottable.PlottableHistogram)` is valid at runtime and
