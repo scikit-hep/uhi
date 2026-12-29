@@ -92,7 +92,10 @@ def _add_weighted_mean(a: AnyStorageIR, b: AnyStorageIR, /) -> AnyStorageIR:
         np.asarray(a["sum_of_weights_squared"]),
         np.asarray(b["sum_of_weights_squared"]),
     )
-    m_a, m_b = np.asarray(a["values"]), np.asarray(b["values"])
+    # A zero-weight fill can leave a NaN mean, which survives multiplication
+    # by zero. Check squared weights too, since signed weights can cancel.
+    m_a = np.where((w_a == 0) & (w2_a == 0), 0, a["values"])
+    m_b = np.where((w_b == 0) & (w2_b == 0), 0, b["values"])
     v_a, v_b = np.asarray(a["variances"]), np.asarray(b["variances"])
 
     w = w_a + w_b
