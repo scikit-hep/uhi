@@ -3,7 +3,6 @@ from __future__ import annotations
 import copy
 import operator
 import sys
-import typing
 from typing import Any, SupportsIndex
 
 if sys.version_info < (3, 11):
@@ -59,11 +58,6 @@ class Locator:
             s += " + " if self.offset > 0 else " - "
             s += str(abs(self.offset))
         return s
-
-    if typing.TYPE_CHECKING:
-        # Type checkers think that this is required
-        def __index__(self) -> int:
-            return 42
 
 
 class loc(Locator):
@@ -135,8 +129,3 @@ class rebin:
         # Items with .factor are specially treated in boost-histogram,
         # performing a high performance rebinning
         self.factor = integer_factor
-
-    if typing.TYPE_CHECKING:
-        # Type checkers think that this is required
-        def __index__(self) -> int:
-            return 42

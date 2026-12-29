@@ -26,6 +26,20 @@ def test_locator_offset_must_be_int(offset: object) -> None:
         overflow + offset  # type: ignore[operator]
 
 
+# mypy reports an unused ignore here if it accepts a tag as an integer.
+def test_tags_are_not_integers() -> None:
+    with pytest.raises(TypeError):
+        loc(1) + loc(2)  # type: ignore[operator]
+    with pytest.raises(TypeError):
+        loc(1) + rebin(2)  # type: ignore[operator]
+    with pytest.raises(TypeError):
+        overflow - loc(1)  # type: ignore[operator]
+    with pytest.raises(TypeError):
+        loc(1, overflow)  # type: ignore[arg-type]
+    with pytest.raises(TypeError):
+        rebin(overflow)  # type: ignore[arg-type]
+
+
 def test_rebin() -> None:
     assert rebin(1).factor == 1
     assert rebin(3).factor == 3
