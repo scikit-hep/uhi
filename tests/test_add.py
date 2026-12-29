@@ -165,6 +165,41 @@ def test_add_mean_keeps_nonfinite_variance(bad: float) -> None:
     assert np.isinf(wresult["storage"]["variances"][1]) == np.isinf(bad)
 
 
+def test_add_weighted_mean_zero_weight(sparse: bool) -> None:
+    """A zero-weight fill can leave an undefined mean in an empty bin."""
+    a = bh.Histogram(bh.axis.Boolean(), storage=bh.storage.WeightedMean())
+    b = a.copy()
+    a.fill([False, False, True], sample=[2.0, 6.0, 9.0], weight=[1.0, 1.0, 0.0])
+    b.fill([True, True, False], sample=[1.0, 3.0, 7.0], weight=[1.0, 1.0, 0.0])
+    left, right = _ir(a), _ir(b)
+    if sparse:
+        left, right = to_sparse(left), to_sparse(right)
+
+    result = add(left, right)
+    assert ("index" in result["storage"]) == sparse
+    merged = uhi.io.from_sparse(result)["storage"]
+    np.testing.assert_array_equal(merged["sum_of_weights"], [2, 2])
+    np.testing.assert_array_equal(merged["sum_of_weights_squared"], [2, 2])
+    np.testing.assert_allclose(merged["values"], [4, 2])
+    np.testing.assert_allclose(merged["variances"], [8, 2])
+
+
+def test_add_weighted_mean_cancelled_weights(sparse: bool) -> None:
+    """Signed weights can sum to zero in a nonempty bin."""
+    a = bh.Histogram(bh.axis.Boolean(), storage=bh.storage.WeightedMean())
+    b = a.copy()
+    a.fill([True, True], sample=[1.0, 3.0], weight=[1.0, -1.0])
+    b.fill([True, True], sample=[2.0, 6.0], weight=[2.0, 2.0])
+    left, right = _ir(a), _ir(b)
+    if sparse:
+        left, right = to_sparse(left), to_sparse(right)
+
+    merged = uhi.io.from_sparse(add(left, right))["storage"]
+    assert merged["sum_of_weights_squared"][1] == 10
+    assert np.isnan(merged["values"][1])
+    assert np.isnan(merged["variances"][1])
+
+
 def test_add_mixed_sparse_gives_dense() -> None:
     h = bh.Histogram(bh.axis.Integer(0, 3))
     h.fill([0, 1, 1])
