@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import boost_histogram as bh
+import numpy as np
 import pytest
 
 from uhi.tag import loc, overflow, rebin, underflow
@@ -38,3 +40,23 @@ def test_rebin_factor_must_be_int() -> None:
 def test_rebin_factor_must_be_positive(factor: int) -> None:
     with pytest.raises(ValueError, match="positive"):
         rebin(factor)
+
+
+def test_locator_with_numpy_offset() -> None:
+    h = bh.Histogram(bh.axis.Regular(6, 0, 6))
+    h.fill([0.5, 1.5, 1.5, 2.5, 4.5, 5.5])
+    offset = np.argmax([2, 5, 1])
+
+    assert h[loc(0.5, offset)] == 2
+    assert h[loc(0.5) + offset] == 2
+    assert h[loc(2.5) - offset] == 2
+
+
+def test_rebin_with_numpy_factor() -> None:
+    h = bh.Histogram(bh.axis.Regular(6, 0, 6))
+    h.fill([0.5, 1.5, 1.5, 2.5, 4.5, 5.5])
+    factor = np.gcd(6, 2)
+
+    rebinned = h[:: rebin(factor)]
+    assert isinstance(rebinned, bh.Histogram)
+    assert rebinned.values().tolist() == [3, 1, 2]
