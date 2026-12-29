@@ -9,6 +9,7 @@ import numpy as np
 from ..typing.serialization import AnyHistogramIR, ToUHIHistogram
 from . import ARRAY_KEYS
 from ._common import _check_uhi_schema_version, _convert_input
+from .json import default
 
 __all__ = ["read", "write"]
 
@@ -49,7 +50,7 @@ def write(
                 np.save(f, axis[key])  # type: ignore[literal-required]
             axis[key] = path  # type: ignore[literal-required]
 
-    hist_json = json.dumps(histogram)
+    hist_json = json.dumps(histogram, default=default)
     zip_file.writestr(f"{name}.json", hist_json)
 
 
