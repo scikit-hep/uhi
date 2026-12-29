@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import copy
+import operator
 import sys
-import typing
-from typing import Any
+from typing import Any, SupportsIndex
 
 if sys.version_info < (3, 11):
     from typing_extensions import Self
@@ -23,25 +23,29 @@ class Locator:
     __slots__ = ("offset",)
     NAME = ""
 
-    def __init__(self, offset: int = 0) -> None:
-        if not isinstance(offset, int):
-            msg = "The offset must be an integer"  # type: ignore[unreachable]
-            raise TypeError(msg)
+    def __init__(self, offset: SupportsIndex = 0) -> None:
+        try:
+            self.offset = operator.index(offset)
+        except TypeError:
+            msg = "The offset must be an integer"
+            raise TypeError(msg) from None
 
-        self.offset = offset
-
-    def __add__(self, offset: int) -> Self:
-        if not isinstance(offset, int):
+    def __add__(self, offset: SupportsIndex) -> Self:
+        try:
+            integer_offset = operator.index(offset)
+        except TypeError:
             return NotImplemented
         other = copy.copy(self)
-        other.offset += offset
+        other.offset += integer_offset
         return other
 
-    def __sub__(self, offset: int) -> Self:
-        if not isinstance(offset, int):
+    def __sub__(self, offset: SupportsIndex) -> Self:
+        try:
+            integer_offset = operator.index(offset)
+        except TypeError:
             return NotImplemented
         other = copy.copy(self)
-        other.offset -= offset
+        other.offset -= integer_offset
         return other
 
     def _print_self_(self) -> str:
@@ -55,16 +59,11 @@ class Locator:
             s += str(abs(self.offset))
         return s
 
-    if typing.TYPE_CHECKING:
-        # Type checkers think that this is required
-        def __index__(self) -> int:
-            return 42
-
 
 class loc(Locator):
     __slots__ = ("value",)
 
-    def __init__(self, value: str | float, offset: int = 0) -> None:
+    def __init__(self, value: str | float, offset: SupportsIndex = 0) -> None:
         super().__init__(offset)
         self.value = value
 
@@ -118,18 +117,15 @@ class rebin:
 
     __slots__ = ("factor",)
 
-    def __init__(self, factor: int) -> None:
-        if not isinstance(factor, int):
-            msg = "The factor must be an integer"  # type: ignore[unreachable]
-            raise TypeError(msg)
-        if factor < 1:
-            msg = f"The factor must be positive, got {factor}"
+    def __init__(self, factor: SupportsIndex) -> None:
+        try:
+            integer_factor = operator.index(factor)
+        except TypeError:
+            msg = "The factor must be an integer"
+            raise TypeError(msg) from None
+        if integer_factor < 1:
+            msg = f"The factor must be positive, got {integer_factor}"
             raise ValueError(msg)
         # Items with .factor are specially treated in boost-histogram,
         # performing a high performance rebinning
-        self.factor = factor
-
-    if typing.TYPE_CHECKING:
-        # Type checkers think that this is required
-        def __index__(self) -> int:
-            return 42
+        self.factor = integer_factor
