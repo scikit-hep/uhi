@@ -155,6 +155,37 @@ def test_from_numpy_mixed_none_bins() -> None:
     assert h.axes[1][3] == approx((3.0, 4.0))
 
 
+def test_from_numpy_first_none_bins() -> None:
+    """Leading None in a multi-axis tuple must not discard subsequent axis edges."""
+    values = np.zeros((2, 3))
+    edges1 = np.array([10.0, 20.0, 30.0, 40.0])
+    hist = (values, None, edges1)
+
+    h = ensure_plottable_histogram(hist)
+
+    assert h.values() == approx(values)
+    assert len(h.axes) == 2
+    assert len(h.axes[0]) == 2
+    assert h.axes[0][0] == approx((0.0, 1.0))
+    assert h.axes[0][1] == approx((1.0, 2.0))
+    assert len(h.axes[1]) == 3
+    assert h.axes[1][0] == approx((10.0, 20.0))
+    assert h.axes[1][2] == approx((30.0, 40.0))
+
+
+def test_from_numpy_single_none_shorthand() -> None:
+    """A 2-tuple (values, None) should create default integer axes for all dimensions."""
+    values = np.zeros((2, 3))
+    h = ensure_plottable_histogram((values, None))
+
+    assert h.values() == approx(values)
+    assert len(h.axes) == 2
+    assert len(h.axes[0]) == 2
+    assert list(h.axes[0]) == [(0, 1), (1, 2)]
+    assert len(h.axes[1]) == 3
+    assert list(h.axes[1]) == [(0, 1), (1, 2), (2, 3)]
+
+
 def test_axis_eq_non_axis_object() -> None:
     """Comparing a NumPyPlottableAxis to a non-axis object must not raise.
 
