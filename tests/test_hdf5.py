@@ -80,6 +80,44 @@ def test_reg_load(tmp_path: Path, resources: Path) -> None:
     assert one["storage"]["values"] == pytest.approx([1, 2, 3, 4, 5])
 
 
+@pytest.mark.parametrize("target", ["histogram", "axis"])
+@pytest.mark.parametrize(
+    "writer_info", [None, {}, {"test": {}}, {"test": {"version": "1"}}]
+)
+def test_writer_info_roundtrip(
+    tmp_path: Path, target: str, writer_info: dict[str, dict[str, str]] | None
+) -> None:
+    hist: dict[str, Any] = {
+        "uhi_schema": 1,
+        "axes": [
+            {
+                "type": "regular",
+                "lower": 0.0,
+                "upper": 2.0,
+                "bins": 2,
+                "underflow": False,
+                "overflow": False,
+                "circular": False,
+            }
+        ],
+        "storage": {"type": "int", "values": [1, 2]},
+    }
+    original = hist if target == "histogram" else hist["axes"][0]
+    if writer_info is not None:
+        original["writer_info"] = writer_info
+
+    tmp_file = tmp_path / "test.h5"
+    with h5py.File(tmp_file, "w") as h5_file:
+        uhi_io_hdf5.write(h5_file.create_group("h"), hist)
+
+    with h5py.File(tmp_file, "r") as h5_file:
+        rehist = uhi_io_hdf5.read(h5_file["h"])
+
+    result = rehist if target == "histogram" else rehist["axes"][0]
+    assert ("writer_info" in result) == (writer_info is not None)
+    assert result.get("writer_info") == writer_info
+
+
 def test_scalar_storage(tmp_path: Path) -> None:
     hist: dict[str, Any] = {
         "uhi_schema": 1,

@@ -36,7 +36,7 @@ def _handle_metadata_writer_info(
             metadata_grp.attrs[key] = val1
 
     # Writer info
-    if writer_info:
+    if writer_info is not None:
         writer_info_grp = grp.create_group("writer_info")
         for key, value in writer_info.items():
             inner_wi_grp = writer_info_grp.create_group(key)
